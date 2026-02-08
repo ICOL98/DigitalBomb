@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: digital-bomb
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --worker-class eventlet -w 1 -b 0.0.0.0:$PORT app:app

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数字炸弹 - 双人对战</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <!-- 欢迎 / 规则页 -->
+    <section id="welcome" class="screen active">
+      <h1>数字炸弹</h1>
+      <p class="subtitle">双人对战猜数字</p>
+      <div class="rules">
+        <p>每人设定一个 <strong>4 位数字</strong> 作为题目，对方需要猜中</p>
+        <p>每回合轮流猜测，反馈 <strong>正确数目</strong> = 数字和位置都对的数量</p>
+        <p>先猜中对方 4 位数字者获胜！</p>
+      </div>
+      <button class="btn btn-primary" id="btn-start">开始游戏</button>
+    </section>
+
+    <!-- 大厅：输入名字、创建/加入房间 -->
+    <section id="lobby" class="screen">
+      <h2>进入游戏</h2>
+      <div class="form-group">
+        <label for="player-name">你的昵称</label>
+        <input type="text" id="player-name" class="text-input" maxlength="12" placeholder="输入昵称">
+      </div>
+      <div class="lobby-actions">
+        <button class="btn btn-primary" id="btn-create">创建房间</button>
+        <div class="divider">或</div>
+        <div class="join-row">
+          <input type="text" id="room-code" class="room-input" maxlength="6" placeholder="房间号" autocomplete="off">
+          <button class="btn btn-secondary" id="btn-join">加入房间</button>
+        </div>
+      </div>
+      <p class="connection-status" id="connection-status" style="display:none">正在连接...</p>
+      <span class="error" id="error-lobby"></span>
+    </section>
+
+    <!-- 等待对手加入（创建者看到） -->
+    <section id="waiting" class="screen">
+      <h2>房间已创建</h2>
+      <p class="room-code-display">房间号：<strong id="room-code-display"></strong></p>
+      <p class="hint">请将房间号告诉对手，等待对手加入...</p>
+      <div class="loading-dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    </section>
+
+    <!-- 设定题目（双方） -->
+    <section id="setup" class="screen">
+      <h2 id="setup-title">设定题目</h2>
+      <p class="hint">请输入 4 位数字，对方将猜这个数字</p>
+      <input type="password" id="target-input" class="guess-input" maxlength="4" placeholder="____" autocomplete="off" inputmode="numeric" pattern="[0-9]*">
+      <span class="error" id="error-setup"></span>
+      <button class="btn btn-primary" id="btn-set-target">确认</button>
+    </section>
+
+    <!-- 等待对方设定 -->
+    <section id="waiting-setup" class="screen">
+      <h2>已设定完成</h2>
+      <p class="hint">等待对方设定题目...</p>
+      <div class="loading-dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    </section>
+
+    <!-- 游戏主界面 -->
+    <section id="game" class="screen">
+      <div class="game-header">
+        <span id="current-player-label"></span>
+        <span id="round-label"></span>
+      </div>
+      <div class="game-board">
+        <div class="board-column my-guesses">
+          <h3>我的猜测 <span class="mark-hint">（每位下可选：错误/正确/可能；右侧「全部」可整行统一标记）</span></h3>
+          <div id="my-guesses-list"></div>
+          <div class="guess-input-area" id="guess-input-area">
+            <input type="text" id="guess-input" class="guess-input" maxlength="4" placeholder="输入 4 位数字" autocomplete="off" inputmode="numeric" pattern="[0-9]*">
+            <button class="btn btn-sm" id="btn-submit-guess">确认</button>
+          </div>
+        </div>
+        <div class="board-column my-target">
+          <h3>我的题目</h3>
+          <p id="my-target-display">****</p>
+          <h3 class="opponent-title">对方猜测</h3>
+          <div id="opponent-guesses-list"></div>
+        </div>
+      </div>
+      <div class="waiting-turn" id="waiting-turn">等待对方猜测...</div>
+      <span class="error" id="error-guess"></span>
+    </section>
+
+    <!-- 胜利页 -->
+    <section id="victory" class="screen">
+      <h1 id="winner-text"></h1>
+      <p id="victory-detail"></p>
+      <button class="btn btn-primary" id="btn-restart">再来一局</button>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
